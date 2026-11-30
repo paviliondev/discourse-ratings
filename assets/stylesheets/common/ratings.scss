@@ -125,9 +125,12 @@ span.star-rating {
     line-height: 16px;
     margin: 0 6px 10px 0;
 
-    input.include-rating,
     span:not(:last-of-type) {
       margin: 0 6px 0 0;
+    }
+
+    .clear-rating {
+      margin: -6px -6px -6px 2px;
     }
   }
 }
