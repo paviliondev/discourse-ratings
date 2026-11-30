@@ -67,7 +67,6 @@ export default class RatingObjectList extends Component {
       name: obj.name,
       types: obj.types,
     };
-
     this.loading = true;
     try {
       const result = await RatingObject.update(this.args.objectType, data);
@@ -85,23 +84,22 @@ export default class RatingObjectList extends Component {
   async destroyObject(obj) {
     if (obj.isNew) {
       this.#discardNewObject(obj);
-      return;
-    }
+    } else {
+      let data = {
+        name: obj.name,
+      };
 
-    let data = {
-      name: obj.name,
-    };
-
-    this.loading = true;
-    try {
-      const result = await RatingObject.destroy(this.args.objectType, data);
-      if (result?.success) {
-        await this.args.refresh();
-      } else {
-        set(obj, "hasError", true);
+      this.loading = true;
+      try {
+        const result = await RatingObject.destroy(this.args.objectType, data);
+        if (result?.success) {
+          await this.args.refresh();
+        } else {
+          set(obj, "hasError", true);
+        }
+      } finally {
+        this.loading = false;
       }
-    } finally {
-      this.loading = false;
     }
   }
 
