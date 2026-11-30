@@ -43,6 +43,6 @@ export default class AdminPluginsRatings extends DiscourseRoute {
 
   @action
   refresh() {
-    this.router.refresh();
+    return this.router.refresh();
   }
 }

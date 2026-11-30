@@ -9,9 +9,14 @@ import RatingObjectItem from "./rating-object-item";
 
 export default class RatingObjectList extends Component {
   @tracked loading = false;
+  @tracked newObjects = [];
+
+  get objects() {
+    return [...(this.args.objects ?? []), ...this.newObjects];
+  }
 
   get hasObjects() {
-    return !!this.args.objects?.length;
+    return this.objects.length > 0;
   }
 
   get title() {
@@ -28,15 +33,14 @@ export default class RatingObjectList extends Component {
 
   @action
   newObject() {
-    this.args.objects.pushObject({
-      name: "",
-      types: [],
-      isNew: true,
-    });
+    this.newObjects = [
+      ...this.newObjects,
+      { name: "", types: [], isNew: true },
+    ];
   }
 
   @action
-  addObject(obj) {
+  async addObject(obj) {
     let data = {
       name: obj.name,
       types: obj.types,
@@ -44,52 +48,63 @@ export default class RatingObjectList extends Component {
     };
 
     this.loading = true;
-    RatingObject.add(data).then((result) => {
-      if (result.success) {
-        this.args.refresh();
+    try {
+      const result = await RatingObject.add(data);
+      if (result?.success) {
+        await this.args.refresh();
+        this.#discardNewObject(obj);
       } else {
         set(obj, "hasError", true);
       }
+    } finally {
       this.loading = false;
-    });
+    }
   }
 
   @action
-  updateObject(obj) {
+  async updateObject(obj) {
     let data = {
       name: obj.name,
       types: obj.types,
     };
     this.loading = true;
-    RatingObject.update(this.args.objectType, data).then((result) => {
-      if (result.success) {
-        this.args.refresh();
+    try {
+      const result = await RatingObject.update(this.args.objectType, data);
+      if (result?.success) {
+        await this.args.refresh();
       } else {
         set(obj, "hasError", true);
       }
+    } finally {
       this.loading = false;
-    });
+    }
   }
 
   @action
-  destroyObject(obj) {
+  async destroyObject(obj) {
     if (obj.isNew) {
-      this.args.objects.removeObject(obj);
+      this.#discardNewObject(obj);
     } else {
       let data = {
         name: obj.name,
       };
 
       this.loading = true;
-      RatingObject.destroy(this.args.objectType, data).then((result) => {
-        if (result.success) {
-          this.args.refresh();
+      try {
+        const result = await RatingObject.destroy(this.args.objectType, data);
+        if (result?.success) {
+          await this.args.refresh();
         } else {
           set(obj, "hasError", true);
         }
+      } finally {
         this.loading = false;
-      });
+      }
     }
+  }
+
+  #discardNewObject(obj) {
+    this.newObjects = this.newObjects.filter((o) => o !== obj);
   }
 
   <template>
@@ -108,10 +123,10 @@ export default class RatingObjectList extends Component {
               </tr>
             </thead>
             <tbody>
-              {{#each @objects as |object|}}
+              {{#each this.objects as |object|}}
                 <RatingObjectItem
                   @object={{object}}
-                  @objects={{@objects}}
+                  @objects={{this.objects}}
                   @objectType={{@objectType}}
                   @ratingTypes={{@ratingTypes}}
                   @addObject={{this.addObject}}

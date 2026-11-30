@@ -25,8 +25,10 @@ export default class RatingObjectItem extends Component {
     super(owner, args);
     const object = args.object;
 
-    this.originalName = object.name;
-    this.originalTypes = [...(object.types || [])];
+    if (!object.isNew) {
+      this.originalName = object.name;
+      this.originalTypes = [...(object.types || [])];
+    }
     this.objectName = object.name;
     this.objectTypes = [...(object.types || [])];
 
