@@ -40,7 +40,7 @@ export default class RatingObjectList extends Component {
   }
 
   @action
-  addObject(obj) {
+  async addObject(obj) {
     let data = {
       name: obj.name,
       types: obj.types,
@@ -48,15 +48,17 @@ export default class RatingObjectList extends Component {
     };
 
     this.loading = true;
-    RatingObject.add(data).then((result) => {
+    try {
+      const result = await RatingObject.add(data);
       if (result.success) {
+        await this.args.refresh();
         this.#discardNewObject(obj);
-        this.args.refresh();
       } else {
         set(obj, "hasError", true);
       }
+    } finally {
       this.loading = false;
-    });
+    }
   }
 
   @action
