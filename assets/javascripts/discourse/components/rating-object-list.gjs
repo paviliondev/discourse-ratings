@@ -9,9 +9,14 @@ import RatingObjectItem from "./rating-object-item";
 
 export default class RatingObjectList extends Component {
   @tracked loading = false;
+  @tracked newObjects = [];
+
+  get objects() {
+    return [...(this.args.objects ?? []), ...this.newObjects];
+  }
 
   get hasObjects() {
-    return !!this.args.objects?.length;
+    return this.objects.length > 0;
   }
 
   get title() {
@@ -28,11 +33,10 @@ export default class RatingObjectList extends Component {
 
   @action
   newObject() {
-    this.args.objects.pushObject({
-      name: "",
-      types: [],
-      isNew: true,
-    });
+    this.newObjects = [
+      ...this.newObjects,
+      { name: "", types: [], isNew: true },
+    ];
   }
 
   @action
@@ -46,6 +50,7 @@ export default class RatingObjectList extends Component {
     this.loading = true;
     RatingObject.add(data).then((result) => {
       if (result.success) {
+        this.#discardNewObject(obj);
         this.args.refresh();
       } else {
         set(obj, "hasError", true);
@@ -74,7 +79,7 @@ export default class RatingObjectList extends Component {
   @action
   destroyObject(obj) {
     if (obj.isNew) {
-      this.args.objects.removeObject(obj);
+      this.#discardNewObject(obj);
     } else {
       let data = {
         name: obj.name,
@@ -90,6 +95,10 @@ export default class RatingObjectList extends Component {
         this.loading = false;
       });
     }
+  }
+
+  #discardNewObject(obj) {
+    this.newObjects = this.newObjects.filter((o) => o !== obj);
   }
 
   <template>
@@ -108,10 +117,10 @@ export default class RatingObjectList extends Component {
               </tr>
             </thead>
             <tbody>
-              {{#each @objects as |object|}}
+              {{#each this.objects as |object|}}
                 <RatingObjectItem
                   @object={{object}}
-                  @objects={{@objects}}
+                  @objects={{this.objects}}
                   @objectType={{@objectType}}
                   @ratingTypes={{@ratingTypes}}
                   @addObject={{this.addObject}}
