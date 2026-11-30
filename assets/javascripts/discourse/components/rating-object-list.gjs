@@ -50,7 +50,7 @@ export default class RatingObjectList extends Component {
     this.loading = true;
     try {
       const result = await RatingObject.add(data);
-      if (result.success) {
+      if (result?.success) {
         await this.args.refresh();
         this.#discardNewObject(obj);
       } else {
@@ -62,40 +62,46 @@ export default class RatingObjectList extends Component {
   }
 
   @action
-  updateObject(obj) {
+  async updateObject(obj) {
     let data = {
       name: obj.name,
       types: obj.types,
     };
+
     this.loading = true;
-    RatingObject.update(this.args.objectType, data).then((result) => {
-      if (result.success) {
-        this.args.refresh();
+    try {
+      const result = await RatingObject.update(this.args.objectType, data);
+      if (result?.success) {
+        await this.args.refresh();
       } else {
         set(obj, "hasError", true);
       }
+    } finally {
       this.loading = false;
-    });
+    }
   }
 
   @action
-  destroyObject(obj) {
+  async destroyObject(obj) {
     if (obj.isNew) {
       this.#discardNewObject(obj);
-    } else {
-      let data = {
-        name: obj.name,
-      };
+      return;
+    }
 
-      this.loading = true;
-      RatingObject.destroy(this.args.objectType, data).then((result) => {
-        if (result.success) {
-          this.args.refresh();
-        } else {
-          set(obj, "hasError", true);
-        }
-        this.loading = false;
-      });
+    let data = {
+      name: obj.name,
+    };
+
+    this.loading = true;
+    try {
+      const result = await RatingObject.destroy(this.args.objectType, data);
+      if (result?.success) {
+        await this.args.refresh();
+      } else {
+        set(obj, "hasError", true);
+      }
+    } finally {
+      this.loading = false;
     }
   }
 
