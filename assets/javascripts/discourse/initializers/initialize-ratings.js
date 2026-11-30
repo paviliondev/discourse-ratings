@@ -167,7 +167,7 @@ export default {
           if (value) {
             const values = { ...this.ratingValues };
             JSON.parse(value).forEach((r) => {
-              values[r.type] = { value: r.value, include: true };
+              values[r.type] = { value: r.value, include: r.weight > 0 };
             });
             this.ratingValues = values;
           }

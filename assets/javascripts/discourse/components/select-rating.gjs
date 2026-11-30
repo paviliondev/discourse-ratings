@@ -1,37 +1,30 @@
 import Component from "@glimmer/component";
-import { on } from "@ember/modifier";
 import { action, set } from "@ember/object";
+import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import StarRating from "./star-rating";
 
 export default class SelectRating extends Component {
-  @action
-  updateInclude(event) {
-    const include = event.target.checked;
-    set(this.args.rating, "include", include);
-
-    if (!include) {
-      set(this.args.rating, "value", 0);
-    }
-
-    this.args.updateRating(this.args.rating);
+  get value() {
+    return this.args.rating.include ? this.args.rating.value : 0;
   }
 
   @action
   triggerUpdateRating(value) {
     set(this.args.rating, "value", value);
+    set(this.args.rating, "include", true);
+    this.args.updateRating(this.args.rating);
+  }
+
+  @action
+  clearRating() {
+    set(this.args.rating, "value", 0);
+    set(this.args.rating, "include", false);
     this.args.updateRating(this.args.rating);
   }
 
   <template>
     <div class="rating-container">
-      <input
-        type="checkbox"
-        checked={{@rating.include}}
-        class="include-rating"
-        {{on "change" this.updateInclude}}
-      />
-
       <span>
         {{#if @rating.typeName}}
           {{@rating.typeName}}
@@ -41,10 +34,19 @@ export default class SelectRating extends Component {
       </span>
 
       <StarRating
-        @enabled={{@rating.include}}
-        @rating={{@rating.value}}
+        @enabled={{true}}
+        @rating={{this.value}}
         @onChange={{this.triggerUpdateRating}}
       />
+
+      {{#if @rating.include}}
+        <DButton
+          @action={{this.clearRating}}
+          @icon="xmark"
+          @title="composer.clear_rating"
+          class="btn-transparent btn-small clear-rating"
+        />
+      {{/if}}
     </div>
   </template>
 }
