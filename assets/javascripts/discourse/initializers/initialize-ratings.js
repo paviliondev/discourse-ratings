@@ -274,29 +274,6 @@ export default {
           this.set("topicController", topicController);
         },
       });
-
-      api.modifyClass("component:composer-body", {
-        pluginId: PLUGIN_ID,
-
-        resizeIfShowRatings: observer("composer.showRatings", function () {
-          if (this.get("composer.viewOpen")) {
-            this._triggerComposerResized();
-          }
-        }),
-
-        didRender() {
-          this._super(...arguments);
-          if (!this.element || this.isDestroying || this.isDestroyed) {
-            return;
-          }
-
-          if (this.composer && this.composer.showRatings) {
-            if (!this.element.classList.contains("reply-control-ratings")) {
-              this.element.classList.add("reply-control-ratings");
-            }
-          }
-        },
-      });
     });
   },
 };
